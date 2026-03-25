@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package transfer;
+
+option go_package = "github.com/david/grpc-filetransfer/gen/transfer";
+
+message FileInfo {
+  string name = 1;
+  int64 size = 2;
+  string sha256 = 3;
+  int64 modified_unix = 4;
+}
+
+// Upload: client streaming
+message UploadRequest {
+  oneof payload {
+    FileInfo metadata = 1;
+    bytes chunk = 2;
+  }
+}
+
+message UploadResponse {
+  FileInfo info = 1;
+}
+
+// Download: server streaming
+message DownloadRequest {
+  string name = 1;
+}
+
+message DownloadResponse {
+  oneof payload {
+    FileInfo metadata = 1;
+    bytes chunk = 2;
+  }
+}
+
+// ListFiles: unary
+message ListFilesRequest {}
+
+message ListFilesResponse {
+  repeated FileInfo files = 1;
+}
+
+service FileTransfer {
+  rpc Upload(stream UploadRequest) returns (UploadResponse);
+  rpc Download(DownloadRequest) returns (stream DownloadResponse);
+  rpc ListFiles(ListFilesRequest) returns (ListFilesResponse);
+}
